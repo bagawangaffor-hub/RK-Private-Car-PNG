@@ -1,0 +1,3115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Car Insurance Renewal Quote Card Builder</title>
+  <meta name="description" content="Interactive car insurance renewal quote card generator with automatic 18% GST and combo-total calculation, live preview, and high-resolution PNG export." />
+  <style>
+    /* ============================================================
+       DESIGN SYSTEM & APP SHELL
+       ============================================================ */
+    :root {
+      --shell-bg: #eef2f6;
+      --panel-bg: #ffffff;
+      --panel-subtle: #f7f9fc;
+      --border: #dce4ee;
+      --border-strong: #c5d1df;
+      --ink: #0f213a;
+      --ink-muted: #566880;
+      --ink-soft: #7a8aa0;
+      --accent: #092f60;
+      --accent-hover: #0d3e7d;
+      --teal: #0a8894;
+      --green: #399f3c;
+      --gold: #f2b71d;
+      --danger: #dc2626;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --font-sans: 'Inter', 'Plus Jakarta Sans', 'Segoe UI', 'Liberation Sans', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: var(--font-sans);
+      color: var(--ink);
+      background: var(--shell-bg);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, textarea, select {
+      font-family: inherit;
+    }
+
+    /* Top App Header */
+    .app-topbar {
+      height: 58px;
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      gap: 12px;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #092f60 0%, #0a8894 58%, #399f3c 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .app-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+      margin: 0;
+      white-space: nowrap;
+      letter-spacing: -0.01em;
+    }
+
+    .engine-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #eef6f7;
+      color: #0b6e75;
+      border: 1px solid #cce6e9;
+      white-space: nowrap;
+    }
+
+    .engine-badge.python {
+      background: #ecf9ed;
+      color: #216b25;
+      border-color: #bfe6c2;
+    }
+
+    .engine-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+      white-space: nowrap;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-secondary {
+      background: #ffffff;
+      color: var(--ink);
+      border-color: var(--border-strong);
+    }
+
+    .btn-secondary:hover {
+      background: var(--panel-subtle);
+      border-color: #9fb0c4;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      padding: 8px 16px;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-gold {
+      background: var(--gold);
+      color: #081e3f;
+      font-weight: 700;
+    }
+
+    .btn-gold:hover {
+      background: #e6ab12;
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 11.5px;
+    }
+
+    .scale-select {
+      height: 33px;
+      padding: 0 8px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Main Split Workspace */
+    .workspace {
+      display: grid;
+      grid-template-columns: 440px 1fr;
+      height: calc(100vh - 58px);
+      overflow: hidden;
+    }
+
+    /* Left Panel: Editor Form */
+    .editor-panel {
+      background: var(--panel-bg);
+      border-right: 1px solid var(--border);
+      overflow-y: auto;
+      padding: 14px 16px 32px;
+    }
+
+    .editor-panel::-webkit-scrollbar {
+      width: 7px;
+    }
+
+    .editor-panel::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 99px;
+    }
+
+    /* Accordion Sections */
+    .section {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: #ffffff;
+      margin-bottom: 11px;
+      overflow: hidden;
+    }
+
+    .section-header {
+      width: 100%;
+      background: var(--panel-subtle);
+      border: none;
+      border-bottom: 1px solid transparent;
+      padding: 11px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      text-align: left;
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 700;
+      transition: background 0.15s ease;
+    }
+
+    .section.open .section-header {
+      border-bottom-color: var(--border);
+      background: #f2f6fa;
+    }
+
+    .section-header:hover {
+      background: #edf2f8;
+    }
+
+    .section-title-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-tag {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--teal);
+      background: #e4f4f4;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .chevron {
+      width: 16px;
+      height: 16px;
+      color: var(--ink-muted);
+      transition: transform 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .section.open .chevron {
+      transform: rotate(180deg);
+    }
+
+    .section-body {
+      display: none;
+      padding: 13px 14px 14px;
+    }
+
+    .section.open .section-body {
+      display: block;
+    }
+
+    /* Form Controls */
+    .field-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .field-grid.cols-3 {
+      grid-template-columns: 1fr 1fr 1fr;
+    }
+
+    .field {
+      margin-bottom: 10px;
+      min-width: 0;
+    }
+
+    .field:last-child {
+      margin-bottom: 0;
+    }
+
+    .field.span-2 {
+      grid-column: span 2;
+    }
+
+    .field label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      margin-bottom: 4px;
+    }
+
+    .field input[type="text"],
+    .field input[type="number"],
+    .field textarea,
+    .field select {
+      width: 100%;
+      padding: 7px 10px;
+      font-size: 12.5px;
+      color: var(--ink);
+      background: #ffffff;
+      border: 1px solid var(--border-strong);
+      border-radius: 7px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .field input:focus,
+    .field textarea:focus,
+    .field select:focus {
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px rgba(10, 136, 148, 0.12);
+    }
+
+    .field textarea {
+      resize: vertical;
+      min-height: 54px;
+      line-height: 1.4;
+    }
+
+    .gst-pill {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: #0b6e75;
+      background: #e6f5f5;
+      padding: 1px 6px;
+      border-radius: 99px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .check-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--teal);
+      cursor: pointer;
+    }
+
+    .check-inline input {
+      accent-color: var(--teal);
+      margin: 0;
+    }
+
+    /* Segmented Toggle */
+    .seg-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #edf2f7;
+      padding: 3px;
+      border-radius: 8px;
+      gap: 3px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 6px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .seg-btn.active {
+      background: #ffffff;
+      color: var(--accent);
+      box-shadow: 0 1px 3px rgba(15, 33, 58, 0.12);
+    }
+
+    /* Insurer Tabs */
+    .insurer-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 11px;
+    }
+
+    .ins-tab {
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--ink-muted);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 5px 9px;
+      border-radius: 7px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.15s ease;
+    }
+
+    .ins-tab.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .ins-tab.is-best::after {
+      content: '★';
+      color: var(--gold);
+      font-size: 11px;
+    }
+
+    .ins-tab-add {
+      border-style: dashed;
+      color: var(--teal);
+      border-color: var(--teal);
+      background: #f0fafb;
+    }
+
+    .insurer-summary-box {
+      margin-top: 10px;
+      background: linear-gradient(135deg, #07335c 0%, #0a7a82 100%);
+      color: #ffffff;
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .sum-label {
+      font-size: 11px;
+      color: #cde6ec;
+      font-weight: 600;
+    }
+
+    .sum-detail {
+      font-size: 11px;
+      color: #e6f6f7;
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sum-total {
+      font-size: 20px;
+      font-weight: 800;
+      color: #f9cf55;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    /* Add-on config rows */
+    .addon-cfg-row {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin-bottom: 8px;
+      background: var(--panel-subtle);
+    }
+
+    .addon-cfg-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .addon-cfg-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .addon-cfg-head input[type="checkbox"] {
+      accent-color: var(--teal);
+      width: 14px;
+      height: 14px;
+      margin: 0;
+    }
+
+    .addon-cfg-head span {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    /* Logo upload row */
+    .logo-upload-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .file-btn {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .file-btn input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    /* Quick GST stats strip */
+    .gst-stats-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .gst-stat {
+      background: var(--panel-subtle);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 9px;
+      text-align: center;
+    }
+
+    .gst-stat-k {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--ink-soft);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .gst-stat-v {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--ink);
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Right Panel: Preview Stage */
+    .preview-panel {
+      display: flex;
+      flex-direction: column;
+      background: #e7edf4;
+      background-image: radial-gradient(rgba(9, 47, 96, 0.07) 1px, transparent 1px);
+      background-size: 18px 18px;
+      overflow: hidden;
+      min-width: 0;
+    }
+
+    .preview-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 18px;
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .preview-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+
+    .preview-dim {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      background: #eef2f6;
+      padding: 2px 8px;
+      border-radius: 6px;
+      color: var(--ink);
+    }
+
+    .preview-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .preview-scroll {
+      flex: 1;
+      overflow: auto;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 24px 20px 36px;
+    }
+
+    .card-scale-frame {
+      position: relative;
+      flex-shrink: 0;
+      box-shadow: 0 22px 54px rgba(9, 34, 68, 0.2), 0 4px 12px rgba(9, 34, 68, 0.08);
+      border-radius: 4px;
+      overflow: hidden;
+      background: #f2f6f9;
+    }
+
+    /* ============================================================
+       EXACT QUOTE CARD (853 x 1280 logical pixels)
+       ============================================================ */
+    .quote-card {
+      width: 853px;
+      height: 1280px;
+      background: #f2f6f9;
+      display: flex;
+      flex-direction: column;
+      transform-origin: top left;
+      overflow: hidden;
+      font-family: var(--font-sans);
+      color: #0b2447;
+      user-select: none;
+      position: relative;
+    }
+
+    /* 1. Top 4-segment brand stripe */
+    .qc-topbar {
+      height: 11px;
+      width: 100%;
+      display: flex;
+      flex-shrink: 0;
+    }
+    .qc-topbar .seg-navy { width: 40%; background: #092f60; }
+    .qc-topbar .seg-teal { width: 30%; background: #0a8894; }
+    .qc-topbar .seg-green { width: 18%; background: #399f3c; }
+    .qc-topbar .seg-gold { width: 12%; background: #f2b71d; }
+
+    /* 2. White Header */
+    .qc-header {
+      background: #ffffff;
+      height: 105px;
+      padding: 0 34px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+      border-bottom: 1px solid #e6edf4;
+    }
+
+    .qc-logo-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 100px;
+    }
+
+    .qc-logo-img {
+      max-height: 78px;
+      max-width: 190px;
+      object-fit: contain;
+    }
+
+    .qc-title-wrap {
+      text-align: right;
+    }
+
+    .qc-doc-title {
+      font-size: 27px;
+      font-weight: 800;
+      color: #072750;
+      letter-spacing: 0.02em;
+      line-height: 1.15;
+      text-transform: uppercase;
+    }
+
+    .qc-quote-meta {
+      margin-top: 6px;
+      font-size: 16px;
+      font-weight: 500;
+      color: #6b7d93;
+      letter-spacing: 0.005em;
+    }
+
+    /* Main Card Body */
+    .qc-body {
+      flex: 1;
+      padding: 13px 31px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+      min-height: 0;
+    }
+
+    /* 3. Hero Banner */
+    .qc-hero {
+      border-radius: 22px;
+      padding: 23px 26px 19px;
+      background:
+        radial-gradient(ellipse 60% 120% at 100% 100%, rgba(18, 128, 118, 0.72) 0%, rgba(18, 128, 118, 0) 65%),
+        linear-gradient(108deg, #021d42 0%, #072a57 46%, #0c4d6f 78%, #0a6871 100%);
+      color: #ffffff;
+      box-shadow: 0 6px 18px rgba(4, 30, 66, 0.14);
+      flex-shrink: 0;
+    }
+
+    .qc-hero-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .qc-customer-col {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .qc-customer-name {
+      font-size: 34px;
+      font-weight: 800;
+      line-height: 1.12;
+      letter-spacing: -0.015em;
+      color: #ffffff;
+      word-break: break-word;
+    }
+
+    .qc-vehicle-name {
+      font-size: 20px;
+      font-weight: 600;
+      color: #f4b720;
+      margin-top: 6px;
+      line-height: 1.25;
+    }
+
+    .qc-reg-pill {
+      display: inline-block;
+      margin-top: 11px;
+      background: #ffffff;
+      color: #06254d;
+      font-size: 16.5px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      padding: 6px 18px;
+      border-radius: 999px;
+    }
+
+    .qc-hero-metrics {
+      display: flex;
+      gap: 12px;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .qc-metric-box {
+      border-radius: 14px;
+      padding: 13px 18px 14px;
+      min-width: 150px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .qc-metric-expires {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      min-width: 170px;
+    }
+
+    .qc-metric-ncb {
+      background: #3ea540;
+      min-width: 146px;
+    }
+
+    .qc-metric-label {
+      font-size: 13.5px;
+      font-weight: 500;
+      color: #d6e4f2;
+      line-height: 1.2;
+    }
+
+    .qc-metric-ncb .qc-metric-label {
+      color: #e8ffe9;
+    }
+
+    .qc-metric-val-date {
+      font-size: 23px;
+      font-weight: 800;
+      color: #ffffff;
+      margin-top: 4px;
+      line-height: 1.15;
+      white-space: nowrap;
+    }
+
+    .qc-metric-val-ncb {
+      font-size: 28px;
+      font-weight: 800;
+      color: #ffffff;
+      margin-top: 2px;
+      line-height: 1.1;
+    }
+
+    .qc-metric-sub {
+      font-size: 14px;
+      font-weight: 700;
+      color: #f4b720;
+      margin-top: 5px;
+      white-space: nowrap;
+    }
+
+    .qc-metric-ncb .qc-metric-sub {
+      color: #e8ffe9;
+      font-weight: 600;
+    }
+
+    .qc-hero-note {
+      margin-top: 15px;
+      font-size: 13.5px;
+      color: #dce9f5;
+      line-height: 1.3;
+    }
+
+    /* 4. Comparison Table Card */
+    .qc-table-card {
+      background: #ffffff;
+      border-radius: 22px;
+      box-shadow: 0 5px 20px rgba(9, 47, 96, 0.06);
+      padding: 12px 0 0;
+      overflow: hidden;
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      border: 1px solid #e6edf3;
+    }
+
+    .qc-grid-table {
+      width: 100%;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .qc-row {
+      display: grid;
+      align-items: center;
+      padding: 0 10px;
+    }
+
+    /* Insurer Header Row */
+    .qc-row-headers {
+      padding-top: 14px;
+      padding-bottom: 10px;
+      align-items: stretch;
+    }
+
+    .qc-col-header-cell {
+      padding: 0 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      position: relative;
+    }
+
+    .qc-best-badge {
+      position: absolute;
+      top: -21px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #f4b720;
+      color: #092042;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 3px 12px;
+      border-radius: 8px;
+      white-space: nowrap;
+      z-index: 3;
+      box-shadow: 0 2px 6px rgba(9, 32, 66, 0.14);
+    }
+
+    .qc-ins-pill {
+      width: 100%;
+      height: 54px;
+      border-radius: 13px;
+      background: #eff5fb;
+      color: #08244a;
+      font-size: 14.6px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      line-height: 1.15;
+      padding: 4px 2px;
+      white-space: pre-line;
+    }
+
+    .qc-ins-pill.best {
+      background: #0a2b56;
+      color: #ffffff;
+    }
+
+    .qc-best-bg {
+      background: #edf6f8;
+    }
+
+    /* IDV Row */
+    .qc-row-idv {
+      min-height: 60px;
+    }
+
+    .qc-row-idv .qc-cell-num {
+      font-size: 17.5px;
+      font-weight: 500;
+      color: #1a2d45;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .qc-row-label {
+      padding-left: 20px;
+      padding-right: 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .qc-label-title {
+      font-size: 17.5px;
+      font-weight: 800;
+      color: #0b2447;
+      line-height: 1.18;
+    }
+
+    .qc-label-sub {
+      font-size: 12.2px;
+      font-weight: 500;
+      color: #6b7d93;
+      margin-top: 3px;
+      line-height: 1.24;
+    }
+
+    /* Comprehensive Policy Band (edge-to-edge) */
+    .qc-row-comp {
+      background: #0a2f5c;
+      color: #ffffff;
+      min-height: 82px;
+      margin: 0;
+      padding: 0 10px;
+    }
+
+    .qc-row-comp .qc-label-title {
+      color: #ffffff;
+      font-size: 16.8px;
+      font-weight: 800;
+      line-height: 1.18;
+      white-space: nowrap;
+    }
+
+    .qc-row-comp .qc-label-sub {
+      color: #c8d9eb;
+      font-size: 12.2px;
+      margin-top: 4px;
+    }
+
+    .qc-row-comp .qc-cell-num {
+      font-size: 20px;
+      font-weight: 800;
+      color: #ffffff;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .qc-row-comp .qc-cell-num.best {
+      color: #f5b822;
+      background: rgba(255, 255, 255, 0.045);
+    }
+
+    /* Add-ons Header Strip (edge-to-edge) */
+    .qc-row-addons-hdr {
+      background: #e4f4f4;
+      min-height: 44px;
+      margin: 0;
+      padding: 0 10px;
+      align-items: stretch;
+    }
+
+    .qc-addons-hdr-inner {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-left: 20px;
+      position: relative;
+    }
+
+    .qc-addons-title {
+      font-size: 17.5px;
+      font-weight: 800;
+      color: #0b7d84;
+    }
+
+    .qc-addons-sub {
+      font-size: 15px;
+      font-weight: 500;
+      color: #1c858b;
+    }
+
+    /* Add-on Rows (edge-to-edge) */
+    .qc-row-addon {
+      flex: 1;
+      min-height: 54px;
+      margin: 0;
+      padding: 0 10px;
+      border-bottom: 1px solid #e6edf2;
+      align-items: stretch;
+    }
+
+    .qc-row-addon:last-of-type {
+      border-bottom: none;
+    }
+
+    .qc-row-addon .qc-cell-num {
+      font-size: 18px;
+      font-weight: 500;
+      color: #1a2d45;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Combo Total Band (flush bottom corners) */
+    .qc-row-combo {
+      margin: 0;
+      padding: 0 10px;
+      min-height: 70px;
+      background: linear-gradient(90deg, #07838a 0%, #109489 100%);
+      align-items: stretch;
+    }
+
+    .qc-row-combo .qc-label-title {
+      color: #ffffff;
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .qc-row-combo .qc-label-sub {
+      color: #daf5f3;
+      font-size: 12.2px;
+      margin-top: 3px;
+    }
+
+    .qc-row-combo .qc-cell-num {
+      font-size: 21px;
+      font-weight: 800;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .qc-row-combo .qc-cell-num.best {
+      background: #f5b720;
+      color: #061d3f;
+    }
+
+    /* 5. Callout Boxes */
+    .qc-callouts {
+      display: grid;
+      grid-template-columns: 1.56fr 1fr;
+      gap: 16px;
+      flex-shrink: 0;
+    }
+
+    .qc-callout {
+      border-radius: 14px;
+      padding: 14px 17px;
+      font-size: 14.3px;
+      line-height: 1.42;
+      color: #1f334d;
+    }
+
+    .qc-callout strong {
+      color: #081f40;
+      font-weight: 800;
+    }
+
+    .qc-callout-amber {
+      background: #fcf4dd;
+      border: 2px solid #e4b640;
+    }
+
+    .qc-callout-green {
+      background: #e9f7e6;
+      border: 2px solid #4ca650;
+    }
+
+    /* 6. Gold CTA Banner */
+    .qc-cta {
+      background: #f3b61f;
+      border-radius: 18px;
+      padding: 19px 26px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      flex-shrink: 0;
+    }
+
+    .qc-cta-headline {
+      font-size: 23.5px;
+      font-weight: 800;
+      color: #071e40;
+      line-height: 1.2;
+    }
+
+    .qc-cta-subline {
+      font-size: 15.5px;
+      font-weight: 500;
+      color: #1b2f4b;
+      margin-top: 5px;
+    }
+
+    .qc-cta-btn {
+      background: #061f45;
+      color: #ffffff;
+      border-radius: 16px;
+      padding: 14px 28px;
+      text-align: center;
+      flex-shrink: 0;
+      min-width: 222px;
+    }
+
+    .qc-cta-btn-title {
+      font-size: 18.5px;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    .qc-cta-btn-phone {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #f4b720;
+      margin-top: 4px;
+      white-space: nowrap;
+    }
+
+    /* 7. Disclaimer */
+    .qc-disclaimer {
+      font-size: 12.1px;
+      line-height: 1.48;
+      color: #4f6178;
+      padding: 0 2px;
+      flex-shrink: 0;
+    }
+
+    /* 8. Bottom Navy Footer */
+    .qc-footer {
+      height: 55px;
+      background: #0a2d65;
+      padding: 0 34px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+      font-size: 16.5px;
+      font-weight: 700;
+    }
+
+    .qc-footer-left { color: #ffffff; }
+    .qc-footer-mid { color: #f4b720; }
+    .qc-footer-right { color: #ffffff; }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0a2b56;
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 12px 28px rgba(9, 34, 68, 0.25);
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 100;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Responsive Mobile Layout */
+    @media (max-width: 980px) {
+      .workspace {
+        grid-template-columns: 1fr;
+        height: auto;
+        overflow: visible;
+      }
+      .editor-panel {
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+        overflow: visible;
+      }
+      .preview-panel {
+        min-height: 760px;
+      }
+      .app-topbar {
+        flex-wrap: wrap;
+        height: auto;
+        padding: 10px 14px;
+      }
+      .topbar-actions {
+        width: 100%;
+        justify-content: flex-end;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Top Bar -->
+  <header class="app-topbar">
+    <div class="topbar-left">
+      <div class="brand-dot" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+          <path d="M12 3L21 19H3L12 3Z" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/>
+          <path d="M9 15L12 10L15 15" stroke="#f2b71d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <h1 class="app-title">Car Insurance Quote Builder</h1>
+      <span id="engineBadge" class="engine-badge" title="Calculation Engine">
+        <span class="engine-dot"></span>
+        <span id="engineText">Local Engine</span>
+      </span>
+    </div>
+    <div class="topbar-actions">
+      <button type="button" class="btn btn-secondary" id="resetBtn" title="Restore sample quote">Reset Sample</button>
+      <button type="button" class="btn btn-secondary" id="copyJsonBtn" title="Copy current quote JSON">Copy JSON</button>
+      <select id="exportScale" class="scale-select" aria-label="PNG Export Resolution">
+        <option value="2">2× PNG (1706×2560)</option>
+        <option value="3" selected>3× PNG (2559×3840)</option>
+        <option value="4">4× PNG (3412×5120)</option>
+      </select>
+      <button type="button" class="btn btn-gold" id="exportPngBtn">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="7 10 12 15 17 10"/>
+          <line x1="12" y1="15" x2="12" y2="3"/>
+        </svg>
+        Export PNG
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Split App -->
+  <main class="workspace">
+    <!-- Left Editor Form -->
+    <aside class="editor-panel" aria-label="Quote editor form">
+      <!-- 1. Insurers & Premiums (open by default for fast editing) -->
+      <section class="section open" data-section="insurers">
+        <button type="button" class="section-header">
+          <span class="section-title-group">
+            Insurers &amp; Premiums
+            <span class="section-tag" id="insCountTag">5 quotes</span>
+          </span>
+          <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="section-body">
+          <div class="field-grid" style="margin-bottom:10px;">
+            <div class="field">
+              <label>Input Mode</label>
+              <div class="seg-toggle" id="inputModeToggle">
+                <button type="button" class="seg-btn active" data-mode="base">Base + GST</button>
+                <button type="button" class="seg-btn" data-mode="inclusive">GST Incl.</button>
+              </div>
+            </div>
+            <div class="field">
+              <label for="gstRateInput">GST Rate (%)</label>
+              <input type="number" id="gstRateInput" min="0" max="50" step="0.5" />
+            </div>
+          </div>
+
+          <div class="field-grid" style="margin-bottom:11px;">
+            <div class="field">
+              <label>Best Price Highlight</label>
+              <div class="seg-toggle" id="bestModeToggle">
+                <button type="button" class="seg-btn active" data-mode="auto">Auto Lowest</button>
+                <button type="button" class="seg-btn" data-mode="manual">Manual Pick</button>
+              </div>
+            </div>
+            <div class="field">
+              <label for="manualBestSelect">Highlighted Insurer</label>
+              <select id="manualBestSelect"></select>
+            </div>
+          </div>
+
+          <div class="insurer-tabs" id="insurerTabs"></div>
+
+          <div id="insurerEditorForm"></div>
+
+          <div class="gst-stats-strip" id="winnerGstStrip"></div>
+        </div>
+      </section>
+
+      <!-- 2. Customer & Vehicle -->
+      <section class="section open" data-section="customer">
+        <button type="button" class="section-header">
+          <span class="section-title-group">Customer &amp; Policy</span>
+          <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="section-body">
+          <div class="field-grid">
+            <div class="field span-2">
+              <label for="custName">Customer Name</label>
+              <input type="text" id="custName" />
+            </div>
+            <div class="field">
+              <label for="custVehicle">Car Model / Variant</label>
+              <input type="text" id="custVehicle" />
+            </div>
+            <div class="field">
+              <label for="custReg">Registration No.</label>
+              <input type="text" id="custReg" />
+            </div>
+            <div class="field">
+              <label for="custExpiry">Policy Expiry Date</label>
+              <input type="text" id="custExpiry" placeholder="19 Dec 2026" />
+            </div>
+            <div class="field">
+              <label for="custDaysLeft">
+                Days Left
+                <span class="check-inline"><input type="checkbox" id="autoDaysLeft" /> Auto</span>
+              </label>
+              <input type="text" id="custDaysLeft" />
+            </div>
+            <div class="field">
+              <label for="custNcbPct">NCB (%)</label>
+              <input type="number" id="custNcbPct" min="0" max="80" step="5" />
+            </div>
+            <div class="field">
+              <label for="custNcbSave">NCB Savings Override (₹)</label>
+              <input type="number" id="custNcbSave" placeholder="Auto-calculated" />
+            </div>
+            <div class="field span-2">
+              <label for="custNcbNote">
+                NCB Footnote
+                <span class="check-inline"><input type="checkbox" id="autoNcbNote" /> Auto sync %</span>
+              </label>
+              <textarea id="custNcbNote" rows="2"></textarea>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Header & Branding -->
+      <section class="section" data-section="branding">
+        <button type="button" class="section-header">
+          <span class="section-title-group">Header &amp; Branding</span>
+          <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="section-body">
+          <div class="field-grid">
+            <div class="field span-2">
+              <label>Brand Logo</label>
+              <div class="logo-upload-row">
+                <span class="btn btn-secondary btn-sm file-btn">
+                  Upload Logo
+                  <input type="file" id="logoFileInput" accept="image/*" />
+                </span>
+                <button type="button" class="btn btn-secondary btn-sm" id="clearLogoBtn">Use Default SVG</button>
+              </div>
+            </div>
+            <div class="field span-2">
+              <label for="brandName">Brand Wordmark</label>
+              <input type="text" id="brandName" />
+            </div>
+            <div class="field span-2">
+              <label for="brandTitle">Document Headline</label>
+              <input type="text" id="brandTitle" />
+            </div>
+            <div class="field">
+              <label for="brandQuoteId">Quote ID</label>
+              <input type="text" id="brandQuoteId" />
+            </div>
+            <div class="field">
+              <label for="brandQuoteDate">Quote Date</label>
+              <input type="text" id="brandQuoteDate" placeholder="24 Nov 2026" />
+            </div>
+            <div class="field">
+              <label for="brandWebsite">Footer Website</label>
+              <input type="text" id="brandWebsite" />
+            </div>
+            <div class="field">
+              <label for="brandTagline">Footer Tagline</label>
+              <input type="text" id="brandTagline" />
+            </div>
+            <div class="field span-2">
+              <label for="brandWhatsapp">Footer Contact</label>
+              <input type="text" id="brandWhatsapp" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Add-on Rows Configuration -->
+      <section class="section" data-section="addons">
+        <button type="button" class="section-header">
+          <span class="section-title-group">Add-on Labels</span>
+          <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="section-body" id="addonsConfigBody"></div>
+      </section>
+
+      <!-- 5. Callouts, CTA Banner & Disclaimer -->
+      <section class="section" data-section="notes">
+        <button type="button" class="section-header">
+          <span class="section-title-group">Callouts, CTA &amp; Disclaimer</span>
+          <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="section-body">
+          <div class="field">
+            <label for="leftBold">Left Amber Box — Bold Lead</label>
+            <input type="text" id="leftBold" />
+          </div>
+          <div class="field">
+            <label for="leftText">Left Amber Box — Body</label>
+            <textarea id="leftText" rows="2"></textarea>
+          </div>
+          <div class="field">
+            <label for="rightBold">Right Green Box — Bold Lead</label>
+            <input type="text" id="rightBold" />
+          </div>
+          <div class="field">
+            <label for="rightText">Right Green Box — Body</label>
+            <input type="text" id="rightText" />
+          </div>
+          <div class="field">
+            <label for="ctaHeadline">
+              CTA Headline
+              <span class="check-inline"><input type="checkbox" id="autoCtaText" /> Auto sync best price</span>
+            </label>
+            <input type="text" id="ctaHeadline" />
+          </div>
+          <div class="field">
+            <label for="ctaSubline">CTA Subline</label>
+            <input type="text" id="ctaSubline" />
+          </div>
+          <div class="field-grid">
+            <div class="field">
+              <label for="ctaButtonTitle">CTA Button Title</label>
+              <input type="text" id="ctaButtonTitle" />
+            </div>
+            <div class="field">
+              <label for="ctaButtonPhone">CTA Button Phone</label>
+              <input type="text" id="ctaButtonPhone" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="disclaimerText">Disclaimer Text</label>
+            <textarea id="disclaimerText" rows="4"></textarea>
+          </div>
+        </div>
+      </section>
+    </aside>
+
+    <!-- Right Live Preview -->
+    <section class="preview-panel" aria-label="Live quote card preview">
+      <div class="preview-toolbar">
+        <div class="preview-meta">
+          <span>Live Preview</span>
+          <span class="preview-dim" id="previewDimLabel">853 × 1280 → 2559 × 3840 px</span>
+        </div>
+        <div class="preview-controls">
+          <button type="button" class="btn btn-secondary btn-sm" id="zoomFitBtn">Fit</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="zoom75Btn">75%</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="zoom100Btn">100%</button>
+        </div>
+      </div>
+
+      <div class="preview-scroll" id="previewScroll">
+        <div class="card-scale-frame" id="cardScaleFrame">
+          <div class="quote-card" id="quoteCard">
+            <!-- Top 4-segment stripe -->
+            <div class="qc-topbar">
+              <div class="seg-navy"></div>
+              <div class="seg-teal"></div>
+              <div class="seg-green"></div>
+              <div class="seg-gold"></div>
+            </div>
+
+            <!-- White Header -->
+            <div class="qc-header">
+              <div class="qc-logo-wrap" id="qcLogoWrap"></div>
+              <div class="qc-title-wrap">
+                <div class="qc-doc-title" id="qcDocTitle">CAR INSURANCE RENEWAL</div>
+                <div class="qc-quote-meta" id="qcQuoteMeta">Quote AOS-20261124-AOS001 · 24 Nov 2026</div>
+              </div>
+            </div>
+
+            <!-- Main Content -->
+            <div class="qc-body">
+              <!-- Hero Banner -->
+              <div class="qc-hero">
+                <div class="qc-hero-top">
+                  <div class="qc-customer-col">
+                    <div class="qc-customer-name" id="qcCustomerName">Ravi Kumar</div>
+                    <div class="qc-vehicle-name" id="qcVehicleName">Hyundai Creta 1.5 SX</div>
+                    <div class="qc-reg-pill" id="qcRegPill">KA01AB1234</div>
+                  </div>
+                  <div class="qc-hero-metrics">
+                    <div class="qc-metric-box qc-metric-expires">
+                      <div class="qc-metric-label">Expires</div>
+                      <div class="qc-metric-val-date" id="qcExpiryDate">19 Dec 2026</div>
+                      <div class="qc-metric-sub" id="qcDaysLeft">25 days left</div>
+                    </div>
+                    <div class="qc-metric-box qc-metric-ncb">
+                      <div class="qc-metric-label">Your NCB*</div>
+                      <div class="qc-metric-val-ncb" id="qcNcbPercent">25%</div>
+                      <div class="qc-metric-sub" id="qcNcbSavings">Saves ₹4,487</div>
+                    </div>
+                  </div>
+                </div>
+                <div class="qc-hero-note" id="qcNcbNote"></div>
+              </div>
+
+              <!-- Comparison Table -->
+              <div class="qc-table-card">
+                <div class="qc-grid-table" id="qcGridTable"></div>
+              </div>
+
+              <!-- Two Callouts -->
+              <div class="qc-callouts">
+                <div class="qc-callout qc-callout-amber" id="qcCalloutLeft"></div>
+                <div class="qc-callout qc-callout-green" id="qcCalloutRight"></div>
+              </div>
+
+              <!-- Gold CTA Banner -->
+              <div class="qc-cta">
+                <div>
+                  <div class="qc-cta-headline" id="qcCtaHeadline"></div>
+                  <div class="qc-cta-subline" id="qcCtaSubline"></div>
+                </div>
+                <div class="qc-cta-btn">
+                  <div class="qc-cta-btn-title" id="qcCtaBtnTitle">Reply YES to renew</div>
+                  <div class="qc-cta-btn-phone" id="qcCtaBtnPhone">Call +91 90556 97955</div>
+                </div>
+              </div>
+
+              <!-- Disclaimer -->
+              <div class="qc-disclaimer" id="qcDisclaimer"></div>
+            </div>
+
+            <!-- Footer Bar -->
+            <div class="qc-footer">
+              <div class="qc-footer-left" id="qcFooterLeft">www.artofsecure.com</div>
+              <div class="qc-footer-mid" id="qcFooterMid">Protect • Plan • Grow</div>
+              <div class="qc-footer-right" id="qcFooterRight">WhatsApp +91 97424 26666</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    /* ============================================================
+       DEFAULT STATE (EXACT MATCH TO REFERENCE CARD)
+       ============================================================ */
+    const DEFAULT_STATE = {
+      brand: {
+        name: "ART OF SECURE",
+        title: "CAR INSURANCE RENEWAL",
+        quoteId: "AOS-20261124-AOS001",
+        quoteDate: "24 Nov 2026",
+        website: "www.artofsecure.com",
+        tagline: "Protect • Plan • Grow",
+        whatsapp: "WhatsApp +91 97424 26666",
+        logoDataUrl: ""
+      },
+      customer: {
+        name: "Ravi Kumar",
+        vehicle: "Hyundai Creta 1.5 SX",
+        regNumber: "KA01AB1234",
+        expiryDate: "19 Dec 2026",
+        daysLeftText: "25 days left",
+        autoDaysLeft: true,
+        ncbPercent: 25,
+        ncbSavingsOverride: "",
+        ncbNote: "*25% NCB is subject to no claim in your current policy and confirmation by your present insurer.",
+        autoNcbNote: true
+      },
+      pricing: {
+        gstRate: 18,
+        inputMode: "base", // "base" | "inclusive"
+        bestMode: "auto",  // "auto" | "manual"
+        manualBestIndex: 1
+      },
+      addons: [
+        { key: "zeroDep", label: "Zero Dep", subtitle: "No depreciation cut on replaced parts", enabled: true },
+        { key: "consumables", label: "Consumables", subtitle: "Engine oil, coolant, nuts, bolts", enabled: true },
+        { key: "engineProtect", label: "Engine Protect", subtitle: "Water entry or oil leakage damage", enabled: true },
+        { key: "rsa", label: "RSA", subtitle: "Towing, flat tyre, battery, fuel", enabled: true }
+      ],
+      insurers: [
+        { name: "ICICI\nLombard", idv: 1100000, comp: 14175, zeroDep: 5400, consumables: 1150, engineProtect: 1650, rsa: 199 },
+        { name: "Liberty",        idv: 1085000, comp: 13462, zeroDep: 5250, consumables: 1100, engineProtect: 1590, rsa: 249 },
+        { name: "TATA AIG",       idv: 1110000, comp: 14550, zeroDep: 5650, consumables: 1200, engineProtect: 1720, rsa: 199 },
+        { name: "Bajaj\nGeneral", idv: 1095000, comp: 13725, zeroDep: 5300, consumables: 1050, engineProtect: 1600, rsa: 175 },
+        { name: "HDFC ERGO",      idv: 1090000, comp: 13987, zeroDep: 5500, consumables: 1180, engineProtect: 1680, rsa: 225 }
+      ],
+      notes: {
+        leftBold: "Own damage renewal only.",
+        leftText: "Third-party and PA are not included. Your 3-year third-party cover (valid till 19 Dec 2027) must be active.",
+        rightBold: "Cashless repairs across India",
+        rightText: "at the insurer's network garages",
+        autoCtaText: true,
+        ctaHeadline: "",
+        ctaSubline: "",
+        ctaButtonTitle: "Reply YES to renew",
+        ctaButtonPhone: "Call +91 90556 97955",
+        disclaimer: "Insurance is the subject matter of solicitation. Premiums are indicative and subject to the insurer's underwriting, vehicle inspection (if required) and final approval. Add-on benefits, limits, deductibles, number of claims and cashless garages differ by insurer and follow the policy wording. Please read the policy wording, terms, conditions and exclusions carefully before buying."
+      }
+    };
+
+    const STORAGE_KEY = "aos_car_quote_v1";
+    const CARD_W = 853;
+    const CARD_H = 1280;
+
+    let state = loadState();
+    let calc = calculateLocal(state);
+    let activeInsurerIndex = 1; // Liberty selected initially
+    let zoomMode = "fit"; // "fit" | 0.75 | 1
+    let pythonApiAvailable = false;
+    let apiDebounce = null;
+    let customLogoImg = null;
+    let defaultLogoImg = null;
+
+    function clone(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return clone(DEFAULT_STATE);
+        const parsed = JSON.parse(raw);
+        return {
+          ...clone(DEFAULT_STATE),
+          ...parsed,
+          brand: { ...DEFAULT_STATE.brand, ...(parsed.brand || {}) },
+          customer: { ...DEFAULT_STATE.customer, ...(parsed.customer || {}) },
+          pricing: { ...DEFAULT_STATE.pricing, ...(parsed.pricing || {}) },
+          notes: { ...DEFAULT_STATE.notes, ...(parsed.notes || {}) },
+          addons: Array.isArray(parsed.addons) && parsed.addons.length ? parsed.addons : clone(DEFAULT_STATE.addons),
+          insurers: Array.isArray(parsed.insurers) && parsed.insurers.length ? parsed.insurers : clone(DEFAULT_STATE.insurers)
+        };
+      } catch {
+        return clone(DEFAULT_STATE);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch { /* ignore quota errors */ }
+    }
+
+    /* ============================================================
+       FORMATTING & CALCULATION ENGINE (PARITY WITH PYTHON app.py)
+       ============================================================ */
+    function formatINR(num) {
+      const n = Math.round(Number(num) || 0);
+      const sign = n < 0 ? "-" : "";
+      const digits = String(Math.abs(n));
+      if (digits.length <= 3) return `${sign}₹${digits}`;
+      const last3 = digits.slice(-3);
+      let rest = digits.slice(0, -3);
+      const groups = [];
+      while (rest.length > 2) {
+        groups.unshift(rest.slice(-2));
+        rest = rest.slice(0, -2);
+      }
+      if (rest) groups.unshift(rest);
+      return `${sign}₹${groups.join(",")},${last3}`;
+    }
+
+    function parseLooseDate(str) {
+      if (!str) return null;
+      const d = new Date(str.trim());
+      if (!Number.isNaN(d.getTime())) return d;
+      const m = str.trim().match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+      if (m) return new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]));
+      return null;
+    }
+
+    function roundHalfUp(val) {
+      const n = Number(val) || 0;
+      return n >= 0 ? Math.floor(n + 0.5 + 1e-9) : Math.ceil(n - 0.5 - 1e-9);
+    }
+
+    function calculateLocal(payload) {
+      const gstRate = Math.max(0, Number(payload.pricing.gstRate) || 0);
+      const mult = 1 + gstRate / 100;
+      const inputMode = payload.pricing.inputMode || "base";
+      const enabledAddons = payload.addons.filter(a => a.enabled);
+
+      const insurers = payload.insurers.map(ins => {
+        const rawComp = Number(ins.comp) || 0;
+        const compIncl = inputMode === "inclusive" ? roundHalfUp(rawComp) : roundHalfUp(rawComp * mult);
+        const compBase = inputMode === "inclusive" ? roundHalfUp(mult > 0 ? rawComp / mult : rawComp) : roundHalfUp(rawComp);
+        const compGst = compIncl - compBase;
+
+        const addonsMap = {};
+        let addBase = 0, addGst = 0, addIncl = 0;
+        for (const a of payload.addons) {
+          const raw = Number(ins[a.key]) || 0;
+          const incl = inputMode === "inclusive" ? roundHalfUp(raw) : roundHalfUp(raw * mult);
+          const base = inputMode === "inclusive" ? roundHalfUp(mult > 0 ? raw / mult : raw) : roundHalfUp(raw);
+          const gst = incl - base;
+          addonsMap[a.key] = { base, gst, incl };
+          if (a.enabled) {
+            addBase += base;
+            addGst += gst;
+            addIncl += incl;
+          }
+        }
+        return {
+          name: ins.name || "",
+          singleLineName: String(ins.name || "").replace(/\s+/g, " ").trim(),
+          idv: roundHalfUp(Number(ins.idv) || 0),
+          idvFormatted: formatINR(Number(ins.idv) || 0),
+          comp: { base: compBase, gst: compGst, incl: compIncl },
+          addons: addonsMap,
+          combo: { base: compBase + addBase, gst: compGst + addGst, incl: compIncl + addIncl }
+        };
+      });
+
+      let bestIndex = 0;
+      if (insurers.length) {
+        if (payload.pricing.bestMode === "manual" && payload.pricing.manualBestIndex >= 0 && payload.pricing.manualBestIndex < insurers.length) {
+          bestIndex = payload.pricing.manualBestIndex;
+        } else {
+          let minVal = Infinity;
+          insurers.forEach((ins, i) => {
+            if (ins.combo.incl < minVal) {
+              minVal = ins.combo.incl;
+              bestIndex = i;
+            }
+          });
+        }
+      }
+
+      let daysLeftText = payload.customer.daysLeftText || "";
+      if (payload.customer.autoDaysLeft) {
+        const qd = parseLooseDate(payload.brand.quoteDate);
+        const ed = parseLooseDate(payload.customer.expiryDate);
+        if (qd && ed) {
+          const qUTC = Date.UTC(qd.getFullYear(), qd.getMonth(), qd.getDate());
+          const eUTC = Date.UTC(ed.getFullYear(), ed.getMonth(), ed.getDate());
+          const diff = Math.round((eUTC - qUTC) / 86400000);
+          if (diff > 1) daysLeftText = `${diff} days left`;
+          else if (diff === 1) daysLeftText = "1 day left";
+          else if (diff === 0) daysLeftText = "Expires today";
+          else daysLeftText = `Expired ${Math.abs(diff)}d ago`;
+        }
+      }
+
+      const ncbPct = Math.max(0, Math.min(90, Number(payload.customer.ncbPercent) || 0));
+      const override = String(payload.customer.ncbSavingsOverride ?? "").trim();
+      let ncbSavings = 0;
+      if (override !== "") {
+        ncbSavings = roundHalfUp(Number(override) || 0);
+      } else if (insurers.length && ncbPct > 0) {
+        const bestCompBase = insurers[bestIndex].comp.base;
+        ncbSavings = roundHalfUp(bestCompBase * (ncbPct / (100 - ncbPct)));
+      }
+
+      return {
+        gstRate,
+        inputMode,
+        enabledAddonCount: enabledAddons.length,
+        bestIndex,
+        daysLeftText,
+        ncbSavings,
+        ncbSavingsFormatted: formatINR(ncbSavings),
+        insurers,
+        engine: "local-js"
+      };
+    }
+
+    async function probePythonApi() {
+      if (location.protocol === "file:" || location.protocol === "about:") return;
+      try {
+        const res = await fetch("/api/health", { cache: "no-store" });
+        if (res.ok) {
+          const info = await res.json();
+          pythonApiAvailable = true;
+          const badge = document.getElementById("engineBadge");
+          badge.classList.add("python");
+          document.getElementById("engineText").textContent = `Python ${info.python || ""} API`.trim();
+        }
+      } catch {
+        pythonApiAvailable = false;
+      }
+    }
+
+    function triggerRecalc() {
+      calc = calculateLocal(state);
+      saveState();
+      renderPreview();
+      renderDynamicEditorBadges();
+
+      if (pythonApiAvailable) {
+        clearTimeout(apiDebounce);
+        apiDebounce = setTimeout(async () => {
+          try {
+            const res = await fetch("/api/calculate", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(state)
+            });
+            if (res.ok) {
+              calc = await res.json();
+              renderPreview();
+              renderDynamicEditorBadges();
+            }
+          } catch { /* keep local calc */ }
+        }, 120);
+      }
+    }
+
+    /* ============================================================
+       DEFAULT VECTOR LOGO SVG (EXACT ART OF SECURE TRIANGLE)
+       ============================================================ */
+    function buildLogoSvgString(wordmark) {
+      const text = (wordmark || "ART OF SECURE").toUpperCase();
+      const parts = text.split(/\s+/);
+      let partA = text, partB = "";
+      if (parts.length >= 2) {
+        partB = parts.pop();
+        partA = parts.join(" ");
+      }
+      const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 132 98" width="118" height="87">
+        <defs>
+          <linearGradient id="lgLeft" x1="0" y1="1" x2="1" y2="0">
+            <stop offset="0%" stop-color="#05244d"/>
+            <stop offset="100%" stop-color="#0b3a6d"/>
+          </linearGradient>
+          <linearGradient id="lgRight" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#0eb4b8"/>
+            <stop offset="55%" stop-color="#0a868b"/>
+            <stop offset="100%" stop-color="#198247"/>
+          </linearGradient>
+          <linearGradient id="lgBottom" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#062851"/>
+            <stop offset="55%" stop-color="#0f6b64"/>
+            <stop offset="92%" stop-color="#359c3c"/>
+            <stop offset="100%" stop-color="#e9bd27"/>
+          </linearGradient>
+          <linearGradient id="lgPeak" x1="0" y1="1" x2="1" y2="0">
+            <stop offset="0%" stop-color="#0cb6bb"/>
+            <stop offset="100%" stop-color="#073156"/>
+          </linearGradient>
+        </defs>
+        <!-- Left ribbon (PROTECT) -->
+        <polygon points="66,4 23,72 36,72 67,22" fill="url(#lgLeft)"/>
+        <!-- Right ribbon (PLAN) -->
+        <polygon points="66,4 61,15 96,72 109,72" fill="url(#lgRight)"/>
+        <!-- Bottom ribbon (GROW) -->
+        <polygon points="35,72 43,60 95,60 109,72" fill="url(#lgBottom)"/>
+        <!-- Subtle gold corner glint -->
+        <polygon points="88,60 97,60 109,72 102,72" fill="#e6be2c"/>
+        <!-- Inner A peak -->
+        <polygon points="66,29 53,48 66,44 77,48" fill="url(#lgPeak)"/>
+        <!-- Inner sprouting leaf (gold + green) -->
+        <path d="M47,57 C50,49 59,46 69,46 C62,51 55,54 47,57 Z" fill="#ebb825"/>
+        <path d="M49,59 C54,51 64,49 77,46 C73,54 63,57 52,57 Z" fill="#2c993b"/>
+        <!-- Edge text labels -->
+        <text x="45.5" y="45" fill="#e8f3ff" font-family="Liberation Sans, Arial, sans-serif" font-size="5.4" font-weight="700" letter-spacing="0.35" text-anchor="middle" transform="rotate(-58 45.5 45)">PROTECT</text>
+        <text x="86" y="43" fill="#e8fbff" font-family="Liberation Sans, Arial, sans-serif" font-size="5.4" font-weight="700" letter-spacing="0.4" text-anchor="middle" transform="rotate(58 86 43)">PLAN</text>
+        <text x="66" y="68.5" fill="#eafcf0" font-family="Liberation Sans, Arial, sans-serif" font-size="5.9" font-weight="700" letter-spacing="0.8" text-anchor="middle">GROW</text>
+        <!-- Wordmark -->
+        <text x="66" y="90" text-anchor="middle" font-family="Liberation Sans, Arial, sans-serif" font-size="13.2" font-weight="800" letter-spacing="0.3">
+          <tspan fill="#08244a">${esc(partA)}${partB ? " " : ""}</tspan><tspan fill="#16707a">${esc(partB)}</tspan>
+        </text>
+      </svg>`;
+    }
+
+    function refreshLogoImages() {
+      const svgStr = buildLogoSvgString(state.brand.name);
+      const img = new Image();
+      img.onload = () => { defaultLogoImg = img; };
+      img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgStr);
+
+      if (state.brand.logoDataUrl) {
+        const cImg = new Image();
+        cImg.onload = () => { customLogoImg = cImg; };
+        cImg.src = state.brand.logoDataUrl;
+      } else {
+        customLogoImg = null;
+      }
+    }
+
+    /* ============================================================
+       EDITOR FORM BINDING & RENDERING
+       ============================================================ */
+    function bindStaticInputs() {
+      const bindText = (id, get, set) => {
+        const el = document.getElementById(id);
+        el.value = get();
+        el.addEventListener("input", () => {
+          set(el.value);
+          if (id === "brandName") refreshLogoImages();
+          triggerRecalc();
+        });
+      };
+
+      const bindCheck = (id, get, set) => {
+        const el = document.getElementById(id);
+        el.checked = !!get();
+        el.addEventListener("change", () => {
+          set(el.checked);
+          syncDependentDisabled();
+          triggerRecalc();
+        });
+      };
+
+      bindText("brandName", () => state.brand.name, v => state.brand.name = v);
+      bindText("brandTitle", () => state.brand.title, v => state.brand.title = v);
+      bindText("brandQuoteId", () => state.brand.quoteId, v => state.brand.quoteId = v);
+      bindText("brandQuoteDate", () => state.brand.quoteDate, v => state.brand.quoteDate = v);
+      bindText("brandWebsite", () => state.brand.website, v => state.brand.website = v);
+      bindText("brandTagline", () => state.brand.tagline, v => state.brand.tagline = v);
+      bindText("brandWhatsapp", () => state.brand.whatsapp, v => state.brand.whatsapp = v);
+
+      bindText("custName", () => state.customer.name, v => state.customer.name = v);
+      bindText("custVehicle", () => state.customer.vehicle, v => state.customer.vehicle = v);
+      bindText("custReg", () => state.customer.regNumber, v => state.customer.regNumber = v.toUpperCase());
+      bindText("custExpiry", () => state.customer.expiryDate, v => state.customer.expiryDate = v);
+      bindText("custDaysLeft", () => state.customer.daysLeftText, v => state.customer.daysLeftText = v);
+      bindCheck("autoDaysLeft", () => state.customer.autoDaysLeft, v => state.customer.autoDaysLeft = v);
+      bindText("custNcbPct", () => state.customer.ncbPercent, v => state.customer.ncbPercent = Number(v) || 0);
+      bindText("custNcbSave", () => state.customer.ncbSavingsOverride, v => state.customer.ncbSavingsOverride = v);
+      bindText("custNcbNote", () => state.customer.ncbNote, v => state.customer.ncbNote = v);
+      bindCheck("autoNcbNote", () => state.customer.autoNcbNote, v => state.customer.autoNcbNote = v);
+
+      bindText("gstRateInput", () => state.pricing.gstRate, v => state.pricing.gstRate = Math.max(0, Number(v) || 0));
+
+      bindText("leftBold", () => state.notes.leftBold, v => state.notes.leftBold = v);
+      bindText("leftText", () => state.notes.leftText, v => state.notes.leftText = v);
+      bindText("rightBold", () => state.notes.rightBold, v => state.notes.rightBold = v);
+      bindText("rightText", () => state.notes.rightText, v => state.notes.rightText = v);
+      bindCheck("autoCtaText", () => state.notes.autoCtaText, v => state.notes.autoCtaText = v);
+      bindText("ctaHeadline", () => state.notes.ctaHeadline, v => state.notes.ctaHeadline = v);
+      bindText("ctaSubline", () => state.notes.ctaSubline, v => state.notes.ctaSubline = v);
+      bindText("ctaButtonTitle", () => state.notes.ctaButtonTitle, v => state.notes.ctaButtonTitle = v);
+      bindText("ctaButtonPhone", () => state.notes.ctaButtonPhone, v => state.notes.ctaButtonPhone = v);
+      bindText("disclaimerText", () => state.notes.disclaimer, v => state.notes.disclaimer = v);
+
+      // Segmented toggles
+      document.querySelectorAll("#inputModeToggle .seg-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const nextMode = btn.dataset.mode;
+          if (nextMode === state.pricing.inputMode) return;
+          // Convert existing values cleanly so preview numbers stay identical
+          const gstMult = 1 + (Number(state.pricing.gstRate) || 0) / 100;
+          const keys = ["comp", ...state.addons.map(a => a.key)];
+          state.insurers.forEach(ins => {
+            keys.forEach(k => {
+              const cur = Number(ins[k]) || 0;
+              ins[k] = nextMode === "inclusive" ? roundHalfUp(cur * gstMult) : roundHalfUp(cur / gstMult);
+            });
+          });
+          state.pricing.inputMode = nextMode;
+          syncToggleButtons();
+          renderInsurerEditor();
+          triggerRecalc();
+        });
+      });
+
+      document.querySelectorAll("#bestModeToggle .seg-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.pricing.bestMode = btn.dataset.mode;
+          syncToggleButtons();
+          syncDependentDisabled();
+          triggerRecalc();
+        });
+      });
+
+      document.getElementById("manualBestSelect").addEventListener("change", e => {
+        state.pricing.manualBestIndex = Number(e.target.value) || 0;
+        triggerRecalc();
+      });
+
+      // Logo upload
+      document.getElementById("logoFileInput").addEventListener("change", e => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          state.brand.logoDataUrl = String(reader.result || "");
+          refreshLogoImages();
+          triggerRecalc();
+          showToast("Custom logo updated");
+        };
+        reader.readAsDataURL(file);
+      });
+
+      document.getElementById("clearLogoBtn").addEventListener("click", () => {
+        state.brand.logoDataUrl = "";
+        document.getElementById("logoFileInput").value = "";
+        refreshLogoImages();
+        triggerRecalc();
+        showToast("Default vector logo restored");
+      });
+
+      // Accordion sections
+      document.querySelectorAll(".section-header").forEach(hdr => {
+        hdr.addEventListener("click", () => {
+          hdr.parentElement.classList.toggle("open");
+        });
+      });
+
+      // Top bar buttons
+      document.getElementById("resetBtn").addEventListener("click", () => {
+        state = clone(DEFAULT_STATE);
+        activeInsurerIndex = 1;
+        syncAllFormFields();
+        refreshLogoImages();
+        triggerRecalc();
+        showToast("Sample quote restored");
+      });
+
+      document.getElementById("copyJsonBtn").addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(JSON.stringify({ quote: state, calculated: calc }, null, 2));
+          showToast("Quote JSON copied to clipboard");
+        } catch {
+          showToast("Could not access clipboard");
+        }
+      });
+
+      document.getElementById("exportScale").addEventListener("change", updateDimLabel);
+      document.getElementById("exportPngBtn").addEventListener("click", exportHighResPng);
+
+      // Zoom controls
+      document.getElementById("zoomFitBtn").addEventListener("click", () => { zoomMode = "fit"; applyCardScale(); });
+      document.getElementById("zoom75Btn").addEventListener("click", () => { zoomMode = 0.75; applyCardScale(); });
+      document.getElementById("zoom100Btn").addEventListener("click", () => { zoomMode = 1; applyCardScale(); });
+    }
+
+    function syncToggleButtons() {
+      document.querySelectorAll("#inputModeToggle .seg-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.mode === state.pricing.inputMode);
+      });
+      document.querySelectorAll("#bestModeToggle .seg-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.mode === state.pricing.bestMode);
+      });
+    }
+
+    function syncDependentDisabled() {
+      document.getElementById("custDaysLeft").disabled = !!state.customer.autoDaysLeft;
+      document.getElementById("custNcbNote").disabled = !!state.customer.autoNcbNote;
+      document.getElementById("ctaHeadline").disabled = !!state.notes.autoCtaText;
+      document.getElementById("ctaSubline").disabled = !!state.notes.autoCtaText;
+      document.getElementById("manualBestSelect").disabled = state.pricing.bestMode !== "manual";
+    }
+
+    function syncAllFormFields() {
+      document.getElementById("brandName").value = state.brand.name;
+      document.getElementById("brandTitle").value = state.brand.title;
+      document.getElementById("brandQuoteId").value = state.brand.quoteId;
+      document.getElementById("brandQuoteDate").value = state.brand.quoteDate;
+      document.getElementById("brandWebsite").value = state.brand.website;
+      document.getElementById("brandTagline").value = state.brand.tagline;
+      document.getElementById("brandWhatsapp").value = state.brand.whatsapp;
+
+      document.getElementById("custName").value = state.customer.name;
+      document.getElementById("custVehicle").value = state.customer.vehicle;
+      document.getElementById("custReg").value = state.customer.regNumber;
+      document.getElementById("custExpiry").value = state.customer.expiryDate;
+      document.getElementById("custDaysLeft").value = state.customer.daysLeftText;
+      document.getElementById("autoDaysLeft").checked = !!state.customer.autoDaysLeft;
+      document.getElementById("custNcbPct").value = state.customer.ncbPercent;
+      document.getElementById("custNcbSave").value = state.customer.ncbSavingsOverride;
+      document.getElementById("custNcbNote").value = state.customer.ncbNote;
+      document.getElementById("autoNcbNote").checked = !!state.customer.autoNcbNote;
+
+      document.getElementById("gstRateInput").value = state.pricing.gstRate;
+
+      document.getElementById("leftBold").value = state.notes.leftBold;
+      document.getElementById("leftText").value = state.notes.leftText;
+      document.getElementById("rightBold").value = state.notes.rightBold;
+      document.getElementById("rightText").value = state.notes.rightText;
+      document.getElementById("autoCtaText").checked = !!state.notes.autoCtaText;
+      document.getElementById("ctaHeadline").value = state.notes.ctaHeadline;
+      document.getElementById("ctaSubline").value = state.notes.ctaSubline;
+      document.getElementById("ctaButtonTitle").value = state.notes.ctaButtonTitle;
+      document.getElementById("ctaButtonPhone").value = state.notes.ctaButtonPhone;
+      document.getElementById("disclaimerText").value = state.notes.disclaimer;
+
+      syncToggleButtons();
+      syncDependentDisabled();
+      renderInsurerTabs();
+      renderInsurerEditor();
+      renderAddonsConfig();
+    }
+
+    function renderInsurerTabs() {
+      const wrap = document.getElementById("insurerTabs");
+      wrap.innerHTML = "";
+      state.insurers.forEach((ins, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "ins-tab" + (idx === activeInsurerIndex ? " active" : "") + (idx === calc.bestIndex ? " is-best" : "");
+        btn.textContent = ins.name.replace(/\s+/g, " ").trim() || `Insurer ${idx + 1}`;
+        btn.addEventListener("click", () => {
+          activeInsurerIndex = idx;
+          renderInsurerTabs();
+          renderInsurerEditor();
+        });
+        wrap.appendChild(btn);
+      });
+
+      if (state.insurers.length < 6) {
+        const addBtn = document.createElement("button");
+        addBtn.type = "button";
+        addBtn.className = "ins-tab ins-tab-add";
+        addBtn.textContent = "+ Add";
+        addBtn.addEventListener("click", () => {
+          state.insurers.push({
+            name: "New\nInsurer",
+            idv: 1090000,
+            comp: 14000,
+            zeroDep: 5300,
+            consumables: 1100,
+            engineProtect: 1600,
+            rsa: 200
+          });
+          activeInsurerIndex = state.insurers.length - 1;
+          renderInsurerTabs();
+          renderInsurerEditor();
+          triggerRecalc();
+        });
+        wrap.appendChild(addBtn);
+      }
+
+      document.getElementById("insCountTag").textContent = `${state.insurers.length} quotes`;
+
+      // Sync manual best dropdown
+      const sel = document.getElementById("manualBestSelect");
+      sel.innerHTML = "";
+      state.insurers.forEach((ins, idx) => {
+        const opt = document.createElement("option");
+        opt.value = String(idx);
+        opt.textContent = ins.name.replace(/\s+/g, " ").trim() || `Insurer ${idx + 1}`;
+        sel.appendChild(opt);
+      });
+      if (state.pricing.manualBestIndex >= state.insurers.length) {
+        state.pricing.manualBestIndex = 0;
+      }
+      sel.value = String(state.pricing.manualBestIndex);
+    }
+
+    function renderInsurerEditor() {
+      const container = document.getElementById("insurerEditorForm");
+      const ins = state.insurers[activeInsurerIndex];
+      const ci = calc.insurers[activeInsurerIndex];
+      if (!ins || !ci) return;
+
+      const gstRate = state.pricing.gstRate;
+      const isIncl = state.pricing.inputMode === "inclusive";
+      const pillText = (obj) => isIncl ? `Base ${formatINR(obj.base)}` : `+${gstRate}% = ${formatINR(obj.incl)}`;
+
+      const addonInputsHtml = state.addons.map(a => `
+        <div class="field">
+          <label for="ins_${a.key}">
+            <span>${escapeHtml(a.label)}${a.enabled ? "" : " (off)"}</span>
+            <span class="gst-pill" data-pill="${a.key}">${pillText(ci.addons[a.key])}</span>
+          </label>
+          <input type="number" id="ins_${a.key}" data-key="${a.key}" value="${ins[a.key]}" step="1" />
+        </div>
+      `).join("");
+
+      const removeBtnHtml = state.insurers.length > 2
+        ? `<button type="button" class="btn btn-secondary btn-sm" id="removeInsBtn" style="color:var(--danger);border-color:#f3c6c6;">Remove</button>`
+        : "";
+
+      container.innerHTML = `
+        <div class="field-grid">
+          <div class="field">
+            <label for="ins_name">Insurer Name (Enter = 2nd line)</label>
+            <textarea id="ins_name" rows="2" style="min-height:44px;">${escapeHtml(ins.name)}</textarea>
+          </div>
+          <div class="field">
+            <label for="ins_idv">
+              <span>IDV (₹)</span>
+              ${removeBtnHtml}
+            </label>
+            <input type="number" id="ins_idv" value="${ins.idv}" step="5000" />
+          </div>
+          <div class="field span-2">
+            <label for="ins_comp">
+              <span>Comprehensive Policy ${isIncl ? "(GST incl.)" : "(ex-GST base)"}</span>
+              <span class="gst-pill" data-pill="comp">${pillText(ci.comp)}</span>
+            </label>
+            <input type="number" id="ins_comp" data-key="comp" value="${ins.comp}" step="1" />
+          </div>
+          ${addonInputsHtml}
+        </div>
+        <div class="insurer-summary-box">
+          <div>
+            <div class="sum-label">Combo Total (${escapeHtml(ci.singleLineName)})</div>
+            <div class="sum-detail" id="activeSumDetail">Base ${formatINR(ci.combo.base)} + GST ${formatINR(ci.combo.gst)}</div>
+          </div>
+          <div class="sum-total" id="activeSumTotal">${formatINR(ci.combo.incl)}</div>
+        </div>
+      `;
+
+      document.getElementById("ins_name").addEventListener("input", e => {
+        ins.name = e.target.value;
+        triggerRecalc();
+      });
+      document.getElementById("ins_idv").addEventListener("input", e => {
+        ins.idv = Number(e.target.value) || 0;
+        triggerRecalc();
+      });
+      ["comp", ...state.addons.map(a => a.key)].forEach(key => {
+        const el = document.getElementById(`ins_${key}`);
+        if (!el) return;
+        el.addEventListener("input", e => {
+          ins[key] = Number(e.target.value) || 0;
+          triggerRecalc();
+        });
+      });
+
+      const rm = document.getElementById("removeInsBtn");
+      if (rm) {
+        rm.addEventListener("click", () => {
+          state.insurers.splice(activeInsurerIndex, 1);
+          activeInsurerIndex = Math.max(0, activeInsurerIndex - 1);
+          renderInsurerTabs();
+          renderInsurerEditor();
+          triggerRecalc();
+        });
+      }
+    }
+
+    function renderDynamicEditorBadges() {
+      const ci = calc.insurers[activeInsurerIndex];
+      const isIncl = state.pricing.inputMode === "inclusive";
+      const gstRate = state.pricing.gstRate;
+      const pillText = (obj) => isIncl ? `Base ${formatINR(obj.base)}` : `+${gstRate}% = ${formatINR(obj.incl)}`;
+
+      if (ci) {
+        const compPill = document.querySelector(`[data-pill="comp"]`);
+        if (compPill) compPill.textContent = pillText(ci.comp);
+        state.addons.forEach(a => {
+          const el = document.querySelector(`[data-pill="${a.key}"]`);
+          if (el && ci.addons[a.key]) el.textContent = pillText(ci.addons[a.key]);
+        });
+        const det = document.getElementById("activeSumDetail");
+        const tot = document.getElementById("activeSumTotal");
+        if (det) det.textContent = `Base ${formatINR(ci.combo.base)} + GST ${formatINR(ci.combo.gst)}`;
+        if (tot) tot.textContent = formatINR(ci.combo.incl);
+      }
+
+      // Sync tabs best star and labels
+      const tabs = document.querySelectorAll("#insurerTabs .ins-tab:not(.ins-tab-add)");
+      tabs.forEach((btn, idx) => {
+        const ins = state.insurers[idx];
+        if (!ins) return;
+        btn.textContent = ins.name.replace(/\s+/g, " ").trim() || `Insurer ${idx + 1}`;
+        btn.classList.toggle("active", idx === activeInsurerIndex);
+        btn.classList.toggle("is-best", idx === calc.bestIndex);
+      });
+
+      // Winner GST breakdown strip
+      const win = calc.insurers[calc.bestIndex];
+      const strip = document.getElementById("winnerGstStrip");
+      if (win) {
+        strip.innerHTML = `
+          <div class="gst-stat"><div class="gst-stat-k">Best Base</div><div class="gst-stat-v">${formatINR(win.combo.base)}</div></div>
+          <div class="gst-stat"><div class="gst-stat-k">${gstRate}% GST</div><div class="gst-stat-v">${formatINR(win.combo.gst)}</div></div>
+          <div class="gst-stat"><div class="gst-stat-k">Best Combo</div><div class="gst-stat-v" style="color:var(--teal);">${formatINR(win.combo.incl)}</div></div>
+        `;
+      }
+
+      // Reflect auto values in disabled fields so user sees live values
+      if (state.customer.autoDaysLeft) {
+        document.getElementById("custDaysLeft").value = calc.daysLeftText;
+      }
+      if (state.customer.autoNcbNote) {
+        document.getElementById("custNcbNote").value = getEffectiveNcbNote();
+      }
+      if (state.notes.autoCtaText && win) {
+        document.getElementById("ctaHeadline").value = `${win.singleLineName}: ${formatINR(win.combo.incl)} with all add-ons`;
+        document.getElementById("ctaSubline").value = `or ${formatINR(win.comp.incl)} for the comprehensive policy alone`;
+      }
+    }
+
+    function renderAddonsConfig() {
+      const body = document.getElementById("addonsConfigBody");
+      body.innerHTML = state.addons.map((a, i) => `
+        <div class="addon-cfg-row">
+          <div class="addon-cfg-head">
+            <input type="checkbox" id="addonEn_${i}" ${a.enabled ? "checked" : ""} />
+            <span>Include Row ${i + 1}</span>
+          </div>
+          <div class="field-grid">
+            <div class="field" style="margin-bottom:0;">
+              <input type="text" id="addonLbl_${i}" value="${escapeHtml(a.label)}" placeholder="Add-on name" />
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <input type="text" id="addonSub_${i}" value="${escapeHtml(a.subtitle)}" placeholder="Short subtitle" />
+            </div>
+          </div>
+        </div>
+      `).join("");
+
+      state.addons.forEach((a, i) => {
+        document.getElementById(`addonEn_${i}`).addEventListener("change", e => {
+          a.enabled = e.target.checked;
+          renderInsurerEditor();
+          triggerRecalc();
+        });
+        document.getElementById(`addonLbl_${i}`).addEventListener("input", e => {
+          a.label = e.target.value;
+          triggerRecalc();
+        });
+        document.getElementById(`addonSub_${i}`).addEventListener("input", e => {
+          a.subtitle = e.target.value;
+          triggerRecalc();
+        });
+      });
+    }
+
+    function getEffectiveNcbNote() {
+      if (state.customer.autoNcbNote) {
+        const pct = Number(state.customer.ncbPercent) || 0;
+        return `*${pct}% NCB is subject to no claim in your current policy and confirmation by your present insurer.`;
+      }
+      return state.customer.ncbNote;
+    }
+
+    function getEffectiveCta() {
+      const win = calc.insurers[calc.bestIndex];
+      if (state.notes.autoCtaText && win) {
+        const enabledCount = calc.enabledAddonCount;
+        const suffix = enabledCount > 0 ? "with all add-ons" : "comprehensive policy";
+        return {
+          headline: `${win.singleLineName}: ${formatINR(win.combo.incl)} ${suffix}`,
+          subline: `or ${formatINR(win.comp.incl)} for the comprehensive policy alone`
+        };
+      }
+      return {
+        headline: state.notes.ctaHeadline,
+        subline: state.notes.ctaSubline
+      };
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    /* ============================================================
+       LIVE PREVIEW CARD RENDERER
+       ============================================================ */
+    function renderPreview() {
+      // Logo
+      const logoWrap = document.getElementById("qcLogoWrap");
+      if (state.brand.logoDataUrl) {
+        logoWrap.innerHTML = `<img class="qc-logo-img" src="${state.brand.logoDataUrl}" alt="${escapeHtml(state.brand.name)}" />`;
+      } else {
+        logoWrap.innerHTML = buildLogoSvgString(state.brand.name);
+      }
+
+      document.getElementById("qcDocTitle").textContent = state.brand.title;
+      document.getElementById("qcQuoteMeta").textContent = `Quote ${state.brand.quoteId} · ${state.brand.quoteDate}`;
+
+      // Hero
+      document.getElementById("qcCustomerName").textContent = state.customer.name;
+      document.getElementById("qcVehicleName").textContent = state.customer.vehicle;
+      document.getElementById("qcRegPill").textContent = state.customer.regNumber;
+      document.getElementById("qcExpiryDate").textContent = state.customer.expiryDate;
+      document.getElementById("qcDaysLeft").textContent = calc.daysLeftText;
+      document.getElementById("qcNcbPercent").textContent = `${state.customer.ncbPercent}%`;
+      document.getElementById("qcNcbSavings").textContent = `Saves ${calc.ncbSavingsFormatted}`;
+      document.getElementById("qcNcbNote").textContent = getEffectiveNcbNote();
+
+      // Comparison Table
+      const table = document.getElementById("qcGridTable");
+      const n = calc.insurers.length;
+      const colTemplate = `27% repeat(${n}, 1fr)`;
+      const bestIdx = calc.bestIndex;
+      const gstRate = calc.gstRate;
+      const ncbPct = state.customer.ncbPercent;
+      const enabledAddons = state.addons.filter(a => a.enabled);
+
+      // Build rows
+      let html = "";
+
+      // Header Pills row
+      html += `<div class="qc-row qc-row-headers" style="grid-template-columns:${colTemplate}; margin:0; padding:12px 10px 10px;">`;
+      html += `<div></div>`;
+      calc.insurers.forEach((ins, idx) => {
+        const isBest = idx === bestIdx;
+        html += `<div class="qc-col-header-cell">
+          ${isBest ? `<div class="qc-best-badge">Best price</div>` : ""}
+          <div class="qc-ins-pill${isBest ? " best" : ""}">${escapeHtml(ins.name)}</div>
+        </div>`;
+      });
+      html += `</div>`;
+
+      // IDV row
+      html += `<div class="qc-row qc-row-idv" style="grid-template-columns:${colTemplate}; margin:0; padding:0 10px; align-items:stretch;">`;
+      html += `<div class="qc-row-label"><div class="qc-label-title">IDV</div><div class="qc-label-sub">Insured value of car</div></div>`;
+      calc.insurers.forEach((ins, idx) => {
+        html += `<div class="qc-cell-num${idx === bestIdx ? " qc-best-bg" : ""}">${ins.idvFormatted}</div>`;
+      });
+      html += `</div>`;
+
+      // Comprehensive row
+      html += `<div class="qc-row qc-row-comp" style="grid-template-columns:${colTemplate}; align-items:stretch;">`;
+      html += `<div class="qc-row-label"><div class="qc-label-title">Comprehensive policy<br/>premium</div><div class="qc-label-sub">After ${ncbPct}% NCB*, incl. ${gstRate}% GST</div></div>`;
+      calc.insurers.forEach((ins, idx) => {
+        html += `<div class="qc-cell-num${idx === bestIdx ? " best" : ""}">${formatINR(ins.comp.incl)}</div>`;
+      });
+      html += `</div>`;
+
+      // Add-ons section header
+      if (enabledAddons.length > 0) {
+        html += `<div class="qc-row qc-row-addons-hdr" style="grid-template-columns:${colTemplate}; position:relative;">`;
+        html += `<div class="qc-addons-hdr-inner"><span class="qc-addons-title">Add-ons you can pick</span><span class="qc-addons-sub">${gstRate === 0 ? "excluding GST" : "prices include GST"}</span></div>`;
+        html += `</div>`;
+
+        enabledAddons.forEach(addon => {
+          html += `<div class="qc-row qc-row-addon" style="grid-template-columns:${colTemplate};">`;
+          html += `<div class="qc-row-label"><div class="qc-label-title">${escapeHtml(addon.label)}</div><div class="qc-label-sub">${escapeHtml(addon.subtitle)}</div></div>`;
+          calc.insurers.forEach((ins, idx) => {
+            html += `<div class="qc-cell-num${idx === bestIdx ? " qc-best-bg" : ""}">${formatINR(ins.addons[addon.key].incl)}</div>`;
+          });
+          html += `</div>`;
+        });
+      }
+
+      // Combo row
+      const comboSub = enabledAddons.length === 0
+        ? "Comprehensive policy only"
+        : enabledAddons.length === 1
+          ? "Comprehensive + 1 add-on"
+          : `Comprehensive + all ${enabledAddons.length} add-ons`;
+
+      html += `<div class="qc-row qc-row-combo" style="grid-template-columns:${colTemplate};">`;
+      html += `<div class="qc-row-label"><div class="qc-label-title">Combo premium</div><div class="qc-label-sub">${comboSub}</div></div>`;
+      calc.insurers.forEach((ins, idx) => {
+        html += `<div class="qc-cell-num${idx === bestIdx ? " best" : ""}">${formatINR(ins.combo.incl)}</div>`;
+      });
+      html += `</div>`;
+
+      table.innerHTML = html;
+
+      // Callouts
+      document.getElementById("qcCalloutLeft").innerHTML =
+        `<strong>${escapeHtml(state.notes.leftBold)}</strong> ${escapeHtml(state.notes.leftText)}`;
+      document.getElementById("qcCalloutRight").innerHTML =
+        `<strong>${escapeHtml(state.notes.rightBold)}</strong> ${escapeHtml(state.notes.rightText)}`;
+
+      // CTA
+      const cta = getEffectiveCta();
+      document.getElementById("qcCtaHeadline").textContent = cta.headline;
+      document.getElementById("qcCtaSubline").textContent = cta.subline;
+      document.getElementById("qcCtaBtnTitle").textContent = state.notes.ctaButtonTitle;
+      document.getElementById("qcCtaBtnPhone").textContent = state.notes.ctaButtonPhone;
+
+      // Disclaimer & Footer
+      document.getElementById("qcDisclaimer").textContent = state.notes.disclaimer;
+      document.getElementById("qcFooterLeft").textContent = state.brand.website;
+      document.getElementById("qcFooterMid").textContent = state.brand.tagline;
+      document.getElementById("qcFooterRight").textContent = state.brand.whatsapp;
+    }
+
+    /* ============================================================
+       PREVIEW AUTO-SCALE
+       ============================================================ */
+    function applyCardScale() {
+      const scroller = document.getElementById("previewScroll");
+      const frame = document.getElementById("cardScaleFrame");
+      const card = document.getElementById("quoteCard");
+      let scale = 1;
+      if (zoomMode === "fit") {
+        const availW = Math.max(280, scroller.clientWidth - 40);
+        const availH = Math.max(360, scroller.clientHeight - 68);
+        scale = Math.min(availW / CARD_W, availH / CARD_H, 1.0);
+        if (window.innerWidth <= 980) {
+          scale = Math.min(availW / CARD_W, 0.9);
+        }
+      } else {
+        scale = zoomMode;
+      }
+      card.style.transform = `scale(${scale})`;
+      frame.style.width = `${Math.round(CARD_W * scale)}px`;
+      frame.style.height = `${Math.round(CARD_H * scale)}px`;
+    }
+
+    function updateDimLabel() {
+      const scale = Number(document.getElementById("exportScale").value) || 3;
+      document.getElementById("previewDimLabel").textContent = `${CARD_W} × ${CARD_H} → ${CARD_W * scale} × ${CARD_H * scale} px`;
+    }
+
+    /* ============================================================
+       HIGH-RES PURE CANVAS PNG EXPORTER (ZERO EXTERNAL DEPS)
+       ============================================================ */
+    function roundRectPath(ctx, x, y, w, h, r) {
+      let tl = r, tr = r, br = r, bl = r;
+      if (typeof r === "object") {
+        tl = r.tl || 0; tr = r.tr || 0; br = r.br || 0; bl = r.bl || 0;
+      }
+      ctx.beginPath();
+      ctx.moveTo(x + tl, y);
+      ctx.lineTo(x + w - tr, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + tr);
+      ctx.lineTo(x + w, y + h - br);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - br, y + h);
+      ctx.lineTo(x + bl, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - bl);
+      ctx.lineTo(x, y + tl);
+      ctx.quadraticCurveTo(x, y, x + tl, y);
+      ctx.closePath();
+    }
+
+    function wrapLines(ctx, text, maxWidth) {
+      const words = String(text || "").split(/\s+/);
+      const lines = [];
+      let cur = "";
+      for (const word of words) {
+        const test = cur ? `${cur} ${word}` : word;
+        if (ctx.measureText(test).width > maxWidth && cur) {
+          lines.push(cur);
+          cur = word;
+        } else {
+          cur = test;
+        }
+      }
+      if (cur) lines.push(cur);
+      return lines;
+    }
+
+    function drawRichParagraph(ctx, boldLead, restText, x, y, maxWidth, lineHeight, fontSize) {
+      const fontFamily = "'Inter', 'Plus Jakarta Sans', 'Segoe UI', 'Liberation Sans', Arial, sans-serif";
+      const segments = [];
+      if (boldLead) {
+        String(boldLead).split(/\s+/).forEach(w => segments.push({ w, bold: true }));
+      }
+      if (restText) {
+        String(restText).split(/\s+/).forEach(w => segments.push({ w, bold: false }));
+      }
+      let cx = x, cy = y;
+      for (let i = 0; i < segments.length; i++) {
+        const seg = segments[i];
+        ctx.font = `${seg.bold ? "800" : "500"} ${fontSize}px ${fontFamily}`;
+        ctx.fillStyle = seg.bold ? "#081f40" : "#1f334d";
+        const wordStr = seg.w + (i < segments.length - 1 ? " " : "");
+        const ww = ctx.measureText(seg.w).width;
+        if (cx + ww > x + maxWidth && cx > x) {
+          cx = x;
+          cy += lineHeight;
+        }
+        ctx.fillText(seg.w, cx, cy);
+        cx += ctx.measureText(wordStr).width;
+      }
+      return cy;
+    }
+
+    async function exportHighResPng() {
+      const btn = document.getElementById("exportPngBtn");
+      const scale = Number(document.getElementById("exportScale").value) || 3;
+      const fontFamily = "'Inter', 'Plus Jakarta Sans', 'Segoe UI', 'Liberation Sans', Arial, sans-serif";
+
+      btn.disabled = true;
+      const origHtml = btn.innerHTML;
+      btn.textContent = "Rendering...";
+
+      try {
+        // Ensure SVG logo image is decoded
+        const logoImgToDraw = await new Promise(resolve => {
+          if (state.brand.logoDataUrl) {
+            if (customLogoImg && customLogoImg.complete) return resolve(customLogoImg);
+            const i = new Image();
+            i.onload = () => resolve(i);
+            i.onerror = () => resolve(null);
+            i.src = state.brand.logoDataUrl;
+          } else {
+            const svgStr = buildLogoSvgString(state.brand.name);
+            const i = new Image();
+            i.onload = () => resolve(i);
+            i.onerror = () => resolve(defaultLogoImg);
+            i.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgStr);
+          }
+        });
+
+        const canvas = document.createElement("canvas");
+        canvas.width = CARD_W * scale;
+        canvas.height = CARD_H * scale;
+        const ctx = canvas.getContext("2d");
+        ctx.scale(scale, scale);
+
+        // Background
+        ctx.fillStyle = "#f2f6f9";
+        ctx.fillRect(0, 0, CARD_W, CARD_H);
+
+        // 1. Top 4-segment ribbon bar (0..11)
+        const barH = 11;
+        ctx.fillStyle = "#092f60"; ctx.fillRect(0, 0, CARD_W * 0.40, barH);
+        ctx.fillStyle = "#0a8894"; ctx.fillRect(CARD_W * 0.40, 0, CARD_W * 0.30, barH);
+        ctx.fillStyle = "#399f3c"; ctx.fillRect(CARD_W * 0.70, 0, CARD_W * 0.18, barH);
+        ctx.fillStyle = "#f2b71d"; ctx.fillRect(CARD_W * 0.88, 0, CARD_W * 0.12 + 1, barH);
+
+        // 2. White Header (11..116)
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 11, CARD_W, 105);
+        ctx.fillStyle = "#e6edf4";
+        ctx.fillRect(0, 115, CARD_W, 1);
+
+        if (logoImgToDraw) {
+          const maxH = 84, maxW = 190;
+          const ratio = Math.min(maxW / logoImgToDraw.width, maxH / logoImgToDraw.height);
+          const lw = logoImgToDraw.width * ratio;
+          const lh = logoImgToDraw.height * ratio;
+          ctx.drawImage(logoImgToDraw, 34, 11 + (105 - lh) / 2, lw, lh);
+        }
+
+        ctx.textAlign = "right";
+        ctx.textBaseline = "middle";
+        ctx.font = `800 27px ${fontFamily}`;
+        ctx.fillStyle = "#072750";
+        ctx.fillText(state.brand.title.toUpperCase(), CARD_W - 34, 52);
+
+        ctx.font = `500 16px ${fontFamily}`;
+        ctx.fillStyle = "#6b7d93";
+        ctx.fillText(`Quote ${state.brand.quoteId} · ${state.brand.quoteDate}`, CARD_W - 34, 80);
+
+        // 3. Hero Banner
+        const hx = 31, hy = 131, hw = CARD_W - 62, hh = 185;
+        ctx.save();
+        ctx.shadowColor = "rgba(4, 30, 66, 0.16)";
+        ctx.shadowBlur = 18;
+        ctx.shadowOffsetY = 6;
+        roundRectPath(ctx, hx, hy, hw, hh, 22);
+        const hGrad = ctx.createLinearGradient(hx, hy, hx + hw, hy + hh * 0.45);
+        hGrad.addColorStop(0, "#021d42");
+        hGrad.addColorStop(0.46, "#072a57");
+        hGrad.addColorStop(0.78, "#0c4d6f");
+        hGrad.addColorStop(1, "#0a6871");
+        ctx.fillStyle = hGrad;
+        ctx.fill();
+        ctx.restore();
+
+        // Radial teal glow bottom-right inside hero
+        ctx.save();
+        roundRectPath(ctx, hx, hy, hw, hh, 22);
+        ctx.clip();
+        const rGrad = ctx.createRadialGradient(hx + hw, hy + hh, 20, hx + hw, hy + hh, 340);
+        rGrad.addColorStop(0, "rgba(22, 138, 120, 0.65)");
+        rGrad.addColorStop(1, "rgba(22, 138, 120, 0)");
+        ctx.fillStyle = rGrad;
+        ctx.fillRect(hx, hy, hw, hh);
+        ctx.restore();
+
+        // Customer details
+        ctx.textAlign = "left";
+        ctx.textBaseline = "top";
+        ctx.font = `800 34px ${fontFamily}`;
+        ctx.fillStyle = "#ffffff";
+        ctx.fillText(state.customer.name, hx + 26, hy + 23);
+
+        ctx.font = `600 20px ${fontFamily}`;
+        ctx.fillStyle = "#f4b720";
+        ctx.fillText(state.customer.vehicle, hx + 26, hy + 67);
+
+        // Reg pill
+        ctx.font = `800 16.5px ${fontFamily}`;
+        const regText = state.customer.regNumber;
+        const regW = Math.max(130, ctx.measureText(regText).width + 36);
+        roundRectPath(ctx, hx + 26, hy + 100, regW, 32, 16);
+        ctx.fillStyle = "#ffffff";
+        ctx.fill();
+        ctx.fillStyle = "#06254d";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(regText, hx + 26 + regW / 2, hy + 116);
+
+        // Right metric boxes inside hero
+        const ncbW = 146, expW = 170, boxH = 98, boxY = hy + 24;
+        const ncbX = hx + hw - 26 - ncbW;
+        const expX = ncbX - 12 - expW;
+
+        // Expires box
+        roundRectPath(ctx, expX, boxY, expW, boxH, 14);
+        ctx.fillStyle = "rgba(255,255,255,0.12)";
+        ctx.fill();
+        ctx.strokeStyle = "rgba(255,255,255,0.09)";
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        ctx.textAlign = "left";
+        ctx.textBaseline = "top";
+        ctx.font = `500 13.5px ${fontFamily}`;
+        ctx.fillStyle = "#d6e4f2";
+        ctx.fillText("Expires", expX + 18, boxY + 14);
+        ctx.font = `800 23px ${fontFamily}`;
+        ctx.fillStyle = "#ffffff";
+        ctx.fillText(state.customer.expiryDate, expX + 18, boxY + 36);
+        ctx.font = `700 14px ${fontFamily}`;
+        ctx.fillStyle = "#f4b720";
+        ctx.fillText(calc.daysLeftText, expX + 18, boxY + 67);
+
+        // NCB box
+        roundRectPath(ctx, ncbX, boxY, ncbW, boxH, 14);
+        ctx.fillStyle = "#3ea540";
+        ctx.fill();
+        ctx.font = `500 13.5px ${fontFamily}`;
+        ctx.fillStyle = "#e8ffe9";
+        ctx.fillText("Your NCB*", ncbX + 18, boxY + 14);
+        ctx.font = `800 28px ${fontFamily}`;
+        ctx.fillStyle = "#ffffff";
+        ctx.fillText(`${state.customer.ncbPercent}%`, ncbX + 18, boxY + 34);
+        ctx.font = `600 14px ${fontFamily}`;
+        ctx.fillStyle = "#e8ffe9";
+        ctx.fillText(`Saves ${calc.ncbSavingsFormatted}`, ncbX + 18, boxY + 67);
+
+        // Hero footnote
+        ctx.font = `500 13.5px ${fontFamily}`;
+        ctx.fillStyle = "#dce9f5";
+        ctx.fillText(getEffectiveNcbNote(), hx + 26, hy + 150, hw - 52);
+
+        // 4. Comparison Table Card
+        const tx = 31, ty = 331, tw = CARD_W - 62, th = 588;
+        ctx.save();
+        ctx.shadowColor = "rgba(9, 47, 96, 0.07)";
+        ctx.shadowBlur = 20;
+        ctx.shadowOffsetY = 5;
+        roundRectPath(ctx, tx, ty, tw, th, 22);
+        ctx.fillStyle = "#ffffff";
+        ctx.fill();
+        ctx.restore();
+        roundRectPath(ctx, tx, ty, tw, th, 22);
+        ctx.strokeStyle = "#e6edf3";
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        const innerX = tx, innerW = tw;
+        const padX = 10;
+        const gridW = innerW - padX * 2;
+        const n = calc.insurers.length;
+        const labelW = gridW * 0.27;
+        const colW = (gridW - labelW) / n;
+        const bestIdx = calc.bestIndex;
+        const colX = (i) => innerX + padX + labelW + i * colW;
+        const labelX = innerX + padX + 20;
+        const enabledAddons = state.addons.filter(a => a.enabled);
+
+        // Vertical row coordinates inside table card
+        const hdrTop = ty + 28, hdrH = 54;
+        const idvY = hdrTop + hdrH + 10, idvH = 60;
+        const compY = idvY + idvH, compH = 82;
+        const addHdrY = compY + compH, addHdrH = enabledAddons.length ? 44 : 0;
+        const comboH = 78;
+        const comboY = ty + th - comboH;
+        const availAddonsH = comboY - (addHdrY + addHdrH);
+        const addonRowH = enabledAddons.length ? availAddonsH / enabledAddons.length : 0;
+
+        // Header pills & Best price badge
+        calc.insurers.forEach((ins, i) => {
+          const cx = colX(i) + 4, cw = colW - 8;
+          const isBest = i === bestIdx;
+          roundRectPath(ctx, cx, hdrTop, cw, hdrH, 13);
+          ctx.fillStyle = isBest ? "#0a2b56" : "#eff5fb";
+          ctx.fill();
+
+          if (isBest) {
+            const bw = Math.min(cw - 4, 86), bh = 22;
+            const bx = colX(i) + (colW - bw) / 2, by = hdrTop - 16;
+            roundRectPath(ctx, bx, by, bw, bh, 8);
+            ctx.fillStyle = "#f4b720";
+            ctx.fill();
+            ctx.font = `800 12px ${fontFamily}`;
+            ctx.fillStyle = "#092042";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText("Best price", bx + bw / 2, by + bh / 2 + 0.5);
+          }
+
+          ctx.font = `800 14.8px ${fontFamily}`;
+          ctx.fillStyle = isBest ? "#ffffff" : "#08244a";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          const nameLines = String(ins.name || "").split("\n").filter(Boolean);
+          if (nameLines.length === 1) {
+            ctx.fillText(nameLines[0], colX(i) + colW / 2, hdrTop + hdrH / 2 + 0.5, cw - 6);
+          } else {
+            const lh = 18;
+            const startY = hdrTop + hdrH / 2 - ((nameLines.length - 1) * lh) / 2;
+            nameLines.slice(0, 2).forEach((ln, li) => {
+              ctx.fillText(ln, colX(i) + colW / 2, startY + li * lh, cw - 6);
+            });
+          }
+        });
+
+        // Best column tint for IDV
+        ctx.fillStyle = "#edf6f8";
+        ctx.fillRect(colX(bestIdx), idvY, colW, idvH);
+
+        // IDV row
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        ctx.font = `800 17.5px ${fontFamily}`;
+        ctx.fillStyle = "#0b2447";
+        ctx.fillText("IDV", labelX, idvY + idvH / 2 - 9);
+        ctx.font = `500 12.2px ${fontFamily}`;
+        ctx.fillStyle = "#6b7d93";
+        ctx.fillText("Insured value of car", labelX, idvY + idvH / 2 + 12);
+
+        ctx.textAlign = "center";
+        ctx.font = `500 17.5px ${fontFamily}`;
+        ctx.fillStyle = "#1a2d45";
+        calc.insurers.forEach((ins, i) => {
+          ctx.fillText(ins.idvFormatted, colX(i) + colW / 2, idvY + idvH / 2 + 0.5, colW - 8);
+        });
+
+        // Comprehensive band (edge-to-edge)
+        ctx.fillStyle = "#0a2f5c";
+        ctx.fillRect(innerX, compY, innerW, compH);
+        ctx.fillStyle = "rgba(255,255,255,0.045)";
+        ctx.fillRect(colX(bestIdx), compY, colW, compH);
+
+        ctx.textAlign = "left";
+        ctx.font = `800 17.2px ${fontFamily}`;
+        ctx.fillStyle = "#ffffff";
+        ctx.fillText("Comprehensive policy", labelX, compY + 22);
+        ctx.fillText("premium", labelX, compY + 43);
+        ctx.font = `500 12.2px ${fontFamily}`;
+        ctx.fillStyle = "#c8d9eb";
+        ctx.fillText(`After ${state.customer.ncbPercent}% NCB*, incl. ${calc.gstRate}% GST`, labelX, compY + 64);
+
+        ctx.textAlign = "center";
+        ctx.font = `800 20px ${fontFamily}`;
+        calc.insurers.forEach((ins, i) => {
+          ctx.fillStyle = i === bestIdx ? "#f5b822" : "#ffffff";
+          ctx.fillText(formatINR(ins.comp.incl), colX(i) + colW / 2, compY + compH / 2 + 0.5, colW - 8);
+        });
+
+        // Add-ons Header (edge-to-edge)
+        if (enabledAddons.length > 0) {
+          ctx.fillStyle = "#e4f4f4";
+          ctx.fillRect(innerX, addHdrY, innerW, addHdrH);
+          ctx.textAlign = "left";
+          ctx.font = `800 17.5px ${fontFamily}`;
+          ctx.fillStyle = "#0b7d84";
+          const hdrTxt = "Add-ons you can pick";
+          ctx.fillText(hdrTxt, labelX, addHdrY + addHdrH / 2 + 0.5);
+          const hdrW = ctx.measureText(hdrTxt).width;
+          ctx.font = `500 15px ${fontFamily}`;
+          ctx.fillStyle = "#1c858b";
+          ctx.fillText(calc.gstRate === 0 ? "excluding GST" : "prices include GST", labelX + 10 + hdrW, addHdrY + addHdrH / 2 + 0.5);
+
+          // Best column tint across all add-on rows
+          ctx.fillStyle = "#edf6f8";
+          ctx.fillRect(colX(bestIdx), addHdrY + addHdrH, colW, availAddonsH);
+
+          // Add-on rows
+          enabledAddons.forEach((addon, rIdx) => {
+            const ry = addHdrY + addHdrH + rIdx * addonRowH;
+            if (rIdx > 0) {
+              ctx.fillStyle = "#e6edf2";
+              ctx.fillRect(innerX, ry, innerW, 1);
+            }
+            ctx.textAlign = "left";
+            ctx.font = `800 17.5px ${fontFamily}`;
+            ctx.fillStyle = "#0b2447";
+            ctx.fillText(addon.label, labelX, ry + addonRowH / 2 - 11, labelW - 22);
+
+            ctx.font = `500 12.2px ${fontFamily}`;
+            ctx.fillStyle = "#6b7d93";
+            const subLines = wrapLines(ctx, addon.subtitle, labelW - 26).slice(0, 2);
+            subLines.forEach((sl, si) => {
+              ctx.fillText(sl, labelX, ry + addonRowH / 2 + 9 + si * 14);
+            });
+
+            ctx.textAlign = "center";
+            ctx.font = `500 18px ${fontFamily}`;
+            ctx.fillStyle = "#1a2d45";
+            calc.insurers.forEach((ins, i) => {
+              ctx.fillText(formatINR(ins.addons[addon.key].incl), colX(i) + colW / 2, ry + addonRowH / 2 + 0.5, colW - 8);
+            });
+          });
+        }
+
+        // Combo row (flush rounded bottom corners)
+        ctx.save();
+        roundRectPath(ctx, innerX, comboY, innerW, comboH, { tl: 0, tr: 0, bl: 22, br: 22 });
+        ctx.clip();
+        const cGrad = ctx.createLinearGradient(innerX, comboY, innerX + innerW, comboY);
+        cGrad.addColorStop(0, "#07838a");
+        cGrad.addColorStop(1, "#109489");
+        ctx.fillStyle = cGrad;
+        ctx.fillRect(innerX, comboY, innerW, comboH);
+
+        ctx.fillStyle = "#f5b720";
+        ctx.fillRect(colX(bestIdx), comboY, colW, comboH);
+        ctx.restore();
+
+        const comboSub = enabledAddons.length === 0
+          ? "Comprehensive policy only"
+          : enabledAddons.length === 1
+            ? "Comprehensive + 1 add-on"
+            : `Comprehensive + all ${enabledAddons.length} add-ons`;
+
+        ctx.textAlign = "left";
+        ctx.font = `800 18px ${fontFamily}`;
+        ctx.fillStyle = "#ffffff";
+        ctx.fillText("Combo premium", labelX, comboY + comboH / 2 - 10);
+        ctx.font = `500 12.2px ${fontFamily}`;
+        ctx.fillStyle = "#daf5f3";
+        ctx.fillText(comboSub, labelX, comboY + comboH / 2 + 12);
+
+        ctx.textAlign = "center";
+        ctx.font = `800 21px ${fontFamily}`;
+        calc.insurers.forEach((ins, i) => {
+          ctx.fillStyle = i === bestIdx ? "#061d3f" : "#ffffff";
+          ctx.fillText(formatINR(ins.combo.incl), colX(i) + colW / 2, comboY + comboH / 2 + 0.5, colW - 8);
+        });
+
+        // 5. Two Callouts
+        const callY = ty + th + 15, callH = 92, callGap = 16;
+        const leftW = (tw - callGap) * (1.56 / 2.56);
+        const rightW = tw - callGap - leftW;
+
+        roundRectPath(ctx, tx, callY, leftW, callH, 14);
+        ctx.fillStyle = "#fcf4dd";
+        ctx.fill();
+        ctx.strokeStyle = "#e4b640";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.textAlign = "left";
+        ctx.textBaseline = "top";
+        drawRichParagraph(ctx, state.notes.leftBold, state.notes.leftText, tx + 17, callY + 15, leftW - 34, 21.5, 14.0);
+
+        roundRectPath(ctx, tx + leftW + callGap, callY, rightW, callH, 14);
+        ctx.fillStyle = "#e9f7e6";
+        ctx.fill();
+        ctx.strokeStyle = "#4ca650";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        drawRichParagraph(ctx, state.notes.rightBold, state.notes.rightText, tx + leftW + callGap + 19, callY + 16, rightW - 38, 21.5, 15);
+
+        // 6. Gold CTA Banner
+        const ctaY = callY + callH + 17, ctaH = 94;
+        roundRectPath(ctx, tx, ctaY, tw, ctaH, 18);
+        ctx.fillStyle = "#f3b61f";
+        ctx.fill();
+
+        const ctaText = getEffectiveCta();
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        ctx.font = `800 23.5px ${fontFamily}`;
+        ctx.fillStyle = "#071e40";
+        ctx.fillText(ctaText.headline, tx + 26, ctaY + 34, tw - 290);
+        ctx.font = `500 15.5px ${fontFamily}`;
+        ctx.fillStyle = "#1b2f4b";
+        ctx.fillText(ctaText.subline, tx + 26, ctaY + 63, tw - 290);
+
+        const cbtnW = 228, cbtnH = 62, cbtnX = tx + tw - 26 - cbtnW, cbtnY = ctaY + (ctaH - cbtnH) / 2;
+        roundRectPath(ctx, cbtnX, cbtnY, cbtnW, cbtnH, 16);
+        ctx.fillStyle = "#061f45";
+        ctx.fill();
+        ctx.textAlign = "center";
+        ctx.font = `800 18.5px ${fontFamily}`;
+        ctx.fillStyle = "#ffffff";
+        ctx.fillText(state.notes.ctaButtonTitle, cbtnX + cbtnW / 2, cbtnY + 23, cbtnW - 18);
+        ctx.font = `700 14.5px ${fontFamily}`;
+        ctx.fillStyle = "#f4b720";
+        ctx.fillText(state.notes.ctaButtonPhone, cbtnX + cbtnW / 2, cbtnY + 45, cbtnW - 18);
+
+        // 7. Disclaimer
+        ctx.textAlign = "left";
+        ctx.textBaseline = "top";
+        ctx.font = `500 12.1px ${fontFamily}`;
+        ctx.fillStyle = "#4f6178";
+        const discLines = wrapLines(ctx, state.notes.disclaimer, tw - 4);
+        discLines.forEach((dl, idx) => {
+          ctx.fillText(dl, tx + 2, ctaY + ctaH + 17 + idx * 17.5);
+        });
+
+        // 8. Footer bar
+        const fH = 55, fY = CARD_H - fH;
+        ctx.fillStyle = "#0a2d65";
+        ctx.fillRect(0, fY, CARD_W, fH);
+        ctx.textBaseline = "middle";
+        ctx.font = `700 16.5px ${fontFamily}`;
+        ctx.textAlign = "left";
+        ctx.fillStyle = "#ffffff";
+        ctx.fillText(state.brand.website, 34, fY + fH / 2);
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#f4b720";
+        ctx.fillText(state.brand.tagline, CARD_W / 2, fY + fH / 2);
+        ctx.textAlign = "right";
+        ctx.fillStyle = "#ffffff";
+        ctx.fillText(state.brand.whatsapp, CARD_W - 34, fY + fH / 2);
+
+        // Download PNG
+        const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
+        if (!blob) throw new Error("Canvas export failed");
+        const safeReg = (state.customer.regNumber || "quote").replace(/[^a-zA-Z0-9_-]/g, "");
+        const safeId = (state.brand.quoteId || "renewal").replace(/[^a-zA-Z0-9_-]/g, "");
+        const filename = `${safeReg}_${safeId}_${scale}x.png`;
+
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+        showToast(`Exported ${filename} (${canvas.width}×${canvas.height} px)`);
+      } catch (err) {
+        console.error(err);
+        showToast("PNG export error — check console");
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = origHtml;
+      }
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 2800);
+    }
+
+    /* ============================================================
+       INIT
+       ============================================================ */
+    function init() {
+      refreshLogoImages();
+      bindStaticInputs();
+      syncAllFormFields();
+      triggerRecalc();
+      updateDimLabel();
+      applyCardScale();
+      probePythonApi();
+
+      const ro = new ResizeObserver(() => {
+        if (zoomMode === "fit") applyCardScale();
+      });
+      ro.observe(document.getElementById("previewScroll"));
+      window.addEventListener("resize", () => {
+        if (zoomMode === "fit") applyCardScale();
+      });
+    }
+
+    init();
+  </script>
+</body>
+</html>
